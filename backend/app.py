@@ -3,12 +3,13 @@ from flask import Flask, jsonify
 from sqlalchemy import event, text
 from config import Config
 from extensions import cors, db
-import models  # noqa: F401 — ensure all SQLAlchemy models are registered with metadata
+import models  # noqa: F401
 from routes import register_blueprints
 
 
 def _configure_sqlite_foreign_keys(app: Flask) -> None:
     uri = app.config.get("SQLALCHEMY_DATABASE_URI", "")
+
     if not uri.startswith("sqlite"):
         return
 
@@ -22,60 +23,99 @@ def _configure_sqlite_foreign_keys(app: Flask) -> None:
 
 def create_app(config_class: type[Config] = Config) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
+
     app.config.from_object(config_class)
 
     os.makedirs(app.instance_path, exist_ok=True)
 
+    # Initialize database
     db.init_app(app)
+
+    # Configure CORS
     cors.init_app(
         app,
-        resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}},
+        resources={
+            r"/api/*": {
+                "origins": app.config["CORS_ORIGINS"]
+            }
+        },
         supports_credentials=True,
     )
 
+    # Configure SQLite foreign keys when using SQLite
     _configure_sqlite_foreign_keys(app)
+
+    # Register API routes
     register_blueprints(app)
 
+    # Automatically create database tables
+    with app.app_context():
+        db.create_all()
+
+    # Health check endpoint
     @app.get("/api/v1/health")
     def health_check():
         db.session.execute(text("SELECT 1"))
-        return jsonify({"status": "ok", "database": "sqlite"}), 200
 
+        database_type = db.engine.dialect.name
+
+        return jsonify({
+            "status": "ok",
+            "database": database_type
+        }), 200
+
+    # Error handlers
     @app.errorhandler(400)
     def handle_bad_request(_error):
-        return jsonify({"error": "Bad request."}), 400
+        return jsonify({
+            "error": "Bad request."
+        }), 400
 
     @app.errorhandler(404)
     def handle_not_found(_error):
-        return jsonify({"error": "Requested API endpoint was not found."}), 404
+        return jsonify({
+            "error": "Requested API endpoint was not found."
+        }), 404
 
     @app.errorhandler(405)
     def handle_method_not_allowed(_error):
-        return jsonify({"error": "HTTP method not allowed for this endpoint."}), 405
+        return jsonify({
+            "error": "HTTP method not allowed."
+        }), 405
 
     @app.errorhandler(413)
     def handle_payload_too_large(_error):
-        return jsonify({"error": "Request payload exceeds the maximum allowed size."}), 413
+        return jsonify({
+            "error": "Request payload exceeds the maximum allowed size."
+        }), 413
 
     @app.errorhandler(500)
     def handle_internal_error(_error):
         db.session.rollback()
-        return jsonify({"error": "Internal server error."}), 500
 
+        return jsonify({
+            "error": "Internal server error."
+        }), 500
+
+    # Manual database initialization command
     @app.cli.command("init-db")
     def init_db_command():
-        """Create all SQLite database tables."""
+        """Create all database tables."""
         db.create_all()
-        print("Initialized SQLite database tables.")
+        print("Initialized database tables.")
 
     return app
 
 
+# Create Flask application
 app = create_app()
 
 
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="127.0.0.1", port=port, debug=app.config["DEBUG"])
+
+    app.run(
+        host="0.0.0.0",
+        port=port,
+        debug=app.config["DEBUG"]
+    )

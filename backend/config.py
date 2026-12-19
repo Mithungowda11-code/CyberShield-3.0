@@ -25,17 +25,20 @@ class Config:
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or "cybershield-dev-only-change-in-env"
 
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///cybershield.db")
+    database_url = os.environ.get("DATABASE_URL", "sqlite:///cybershield.db")
+
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+    SQLALCHEMY_DATABASE_URI = database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     CORS_ORIGINS = _parse_origins(os.environ.get("CORS_ORIGINS"))
 
-    # Session cookie configuration suitable for local HTTP development
     SESSION_COOKIE_NAME = "cybershield_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
     SESSION_COOKIE_SECURE = _parse_bool(os.environ.get("SESSION_COOKIE_SECURE"), default=False)
     PERMANENT_SESSION_LIFETIME = timedelta(days=14)
 
-    # Cap incoming JSON payloads (covers profile updates + validated avatar uploads)
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
