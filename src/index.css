@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #050812;
+    color: #f1f5f9;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.cyber-canvas-bg {
+  background-color: #050812;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 15% -5%, rgba(37, 99, 235, 0.16), transparent 65%),
+    radial-gradient(ellipse 65% 45% at 88% 8%, rgba(124, 58, 237, 0.12), transparent 62%),
+    radial-gradient(ellipse 60% 42% at 50% 100%, rgba(6, 182, 212, 0.08), transparent 65%);
+}
+
+.surface-panel {
+  background: linear-gradient(155deg, rgba(13, 21, 40, 0.88) 0%, rgba(8, 13, 26, 0.92) 100%);
+  border: 1px solid rgba(51, 65, 85, 0.55);
+  box-shadow:
+    inset 0 1px 0 0 rgba(148, 163, 184, 0.1),
+    0 18px 40px -24px rgba(2, 6, 23, 0.85);
+}
+
+.glass-panel {
+  background: linear-gradient(150deg, rgba(15, 24, 46, 0.78) 0%, rgba(9, 14, 30, 0.86) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  box-shadow:
+    inset 0 1px 0 0 rgba(125, 211, 252, 0.12),
+    0 16px 38px -20px rgba(2, 6, 23, 0.9);
+}
+
+.surface-elevated {
+  background-color: #0f172a;
+  border: 1px solid rgba(51, 65, 85, 0.75);
+}
+
+.glow-accent {
+  box-shadow:
+    0 0 28px -6px rgba(37, 99, 235, 0.52),
+    0 0 14px -4px rgba(34, 211, 238, 0.3),
+    0 0 22px -10px rgba(139, 92, 246, 0.28);
+}
+
+.glow-border {
+  box-shadow:
+    inset 0 1px 0 0 rgba(56, 189, 248, 0.18),
+    0 20px 44px -22px rgba(14, 165, 233, 0.22);
+}
+
+/* Futuristic Custom Cyber Cursor (Fine-pointer desktop only, disabled under reduced motion) */
+.cyber-cursor-ring {
+  border: 1.5px solid rgba(34, 211, 238, 0.78);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.06) 0%, rgba(37, 99, 235, 0.04) 65%, transparent 100%);
+  box-shadow:
+    0 0 16px -2px rgba(34, 211, 238, 0.45),
+    0 0 24px -4px rgba(59, 130, 246, 0.35),
+    inset 0 0 10px -4px rgba(103, 232, 249, 0.35);
+  transition: opacity 150ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.cyber-cursor-ring[data-state="hover"] {
+  border-color: rgba(103, 232, 249, 0.96);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(34, 211, 238, 0.08) 70%, transparent 100%);
+  box-shadow:
+    0 0 22px -1px rgba(34, 211, 238, 0.62),
+    0 0 32px -4px rgba(59, 130, 246, 0.5),
+    inset 0 0 14px -3px rgba(56, 189, 248, 0.42);
+}
+
+.cyber-cursor-ring[data-state="pressed"] {
+  border-color: rgba(165, 243, 252, 1);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.24) 0%, rgba(59, 130, 246, 0.14) 70%, transparent 100%);
+  box-shadow:
+    0 0 26px 0 rgba(34, 211, 238, 0.75),
+    0 0 38px -2px rgba(59, 130, 246, 0.65);
+}
+
+.cyber-cursor-dot {
+  background: radial-gradient(circle, #ecfeff 0%, #22d3ee 58%, #3b82f6 100%);
+  box-shadow:
+    0 0 10px 1px rgba(34, 211, 238, 0.9),
+    0 0 18px 2px rgba(59, 130, 246, 0.55);
+  transition: opacity 120ms ease;
+}
+
+@media (pointer: fine) and (hover: hover) {
+  html.cyber-cursor-active,
+  html.cyber-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.cyber-cursor-active input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="file"]),
+  html.cyber-cursor-active textarea,
+  html.cyber-cursor-active [contenteditable="true"],
+  html.cyber-cursor-active [data-native-cursor="true"] {
+    cursor: text !important;
+  }
+
+  html.cyber-cursor-active select {
+    cursor: pointer !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.cyber-cursor-active,
+  html.cyber-cursor-active * {
+    cursor: auto !important;
+  }
+}
